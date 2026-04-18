@@ -35,7 +35,13 @@ export const NOISE_WA_HEADER = Buffer.from([87, 65, 6, DICT_VERSION]) // last is
 /** from: https://stackoverflow.com/questions/3809401/what-is-a-good-regular-expression-to-match-a-url */
 export const URL_REGEX = /https:\/\/(?![^:@\/\s]+:[^:@\/\s]+@)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(:\d+)?(\/[^\s]*)?/g
 
-export const WA_CERT_DETAILS = {
+export type WACertDetails = {
+	SERIAL: number
+	ISSUER: string
+	PUBLIC_KEY: Buffer | Uint8Array
+}
+
+export const WA_CERT_DETAILS: WACertDetails = {
 	SERIAL: 0,
 	ISSUER: 'WhatsAppLongTerm1',
 	PUBLIC_KEY: Buffer.from('142375574d0a587166aae71ebe516437c4a28b73e3695c6ce1f7f9545da8ee6b', 'hex')

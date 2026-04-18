@@ -1,6 +1,7 @@
 import type { Agent } from 'https'
 import type { URL } from 'url'
 import { proto } from '../../WAProto/index.js'
+import type { WACertDetails } from '../Defaults'
 import type { ILogger } from '../Utils/logger'
 import type { AuthenticationState, LIDMapping, SignalAuthState, TransactionCapabilityOptions } from './Auth'
 import type { GroupMetadata } from './GroupMetadata'
@@ -32,6 +33,13 @@ export type PatchedMessageWithRecipientJID = proto.IMessage & { recipientJid?: s
 export type SocketConfig = {
 	/** the WS url to connect to WA */
 	waWebSocketUrl: string | URL
+	/**
+	 * Override the certificate used to authenticate the upstream server
+	 * during the Noise handshake. Defaults to WhatsApp's pinned cert.
+	 * Set when pointing `waWebSocketUrl` at a trusted proxy (e.g.
+	 * msg-router) that signs handshake certs with its own key.
+	 */
+	authCert?: WACertDetails
 	/** Fails the connection if the socket times out in this interval */
 	connectTimeoutMs: number
 	/** Default timeout for queries, undefined for no timeout */

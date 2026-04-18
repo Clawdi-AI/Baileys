@@ -1,6 +1,6 @@
 import { Boom } from '@hapi/boom'
 import { proto } from '../../WAProto/index.js'
-import { NOISE_MODE, WA_CERT_DETAILS } from '../Defaults'
+import { NOISE_MODE, WA_CERT_DETAILS, type WACertDetails } from '../Defaults'
 import type { KeyPair } from '../Types'
 import type { BinaryNode } from '../WABinary'
 import { decodeBinaryNode } from '../WABinary'
@@ -53,13 +53,23 @@ export const makeNoiseHandler = ({
 	keyPair: { private: privateKey, public: publicKey },
 	NOISE_HEADER,
 	logger,
-	routingInfo
+	routingInfo,
+	authCert
 }: {
 	keyPair: KeyPair
 	NOISE_HEADER: Uint8Array
 	logger: ILogger
 	routingInfo?: Buffer | undefined
+	/**
+	 * Override the certificate used to verify the upstream WebSocket's
+	 * identity. Defaults to WhatsApp's pinned WA_CERT_DETAILS. Useful when
+	 * routing through a trusted proxy (e.g. msg-router's multi-tenant
+	 * emulator) that signs handshake certs with its own key instead of
+	 * WhatsApp's.
+	 */
+	authCert?: WACertDetails
 }) => {
+	const trustedCert: WACertDetails = authCert ?? WA_CERT_DETAILS
 	logger = logger.child({ class: 'ns' })
 
 	const data = Buffer.from(NOISE_MODE)
@@ -205,7 +215,7 @@ export const makeNoiseHandler = ({
 			const verify = Curve.verify(details.key!, leaf.details, leaf.signature)
 
 			const verifyIntermediate = Curve.verify(
-				WA_CERT_DETAILS.PUBLIC_KEY,
+				trustedCert.PUBLIC_KEY,
 				certIntermediate.details,
 				certIntermediate.signature
 			)
@@ -218,7 +228,7 @@ export const makeNoiseHandler = ({
 				throw new Boom('noise intermediate certificate signature invalid', { statusCode: 400 })
 			}
 
-			if (issuerSerial !== WA_CERT_DETAILS.SERIAL) {
+			if (issuerSerial !== trustedCert.SERIAL) {
 				throw new Boom('certification match failed', { statusCode: 400 })
 			}
 
